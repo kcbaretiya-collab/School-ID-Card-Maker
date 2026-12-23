@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BadgeCraft Studio — Aesthetic Bulk School ID Card Platform</title>
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- SheetJS for Excel/CSV parsing and sample export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #4f46e5;
+      --brand-2: #06b6d4;
+      --brand-soft: #eef2ff;
+      --ok: #10b981;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(79, 70, 229, 0.09), transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(6, 182, 212, 0.09), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+    }
+
+    .logo-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    .step-pill:hover,
+    .step-pill.active {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-color: rgba(79, 70, 229, 0.28);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-emerald {
+      background: #059669;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
+    }
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-create {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.26);
+    }
+    .btn-create:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(139, 92, 246, 0.32);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 58%, #0e7490 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-family: "Fraunces", Georgia, serif;
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.4vw, 36px);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 14.5px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 12px 18px;
+      min-width: 118px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 22px;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+
+    /* Step 1: Templates Grid */
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 14px;
+    }
+
+    .tpl-card {
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .tpl-card:hover {
+      border-color: #a5b4fc;
+      transform: translateY(-2px);
+    }
+
+    .tpl-card.selected {
+      border-color: var(--brand);
+      background: #fafbff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .tpl-card.create-card {
+      border: 2px dashed #a78bfa;
+      background: linear-gradient(135deg, #fdf4ff, #eef2ff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 126px;
+      gap: 6px;
+    }
+
+    .tpl-card.create-card:hover {
+      border-color: #8b5cf6;
+      background: linear-gradient(135deg, #fae8ff, #e0e7ff);
+    }
+
+    .create-plus {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .tpl-swatch {
+      height: 58px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tpl-swatch > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tpl-name {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tpl-vibe {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tpl-del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tpl-del-btn:hover {
+      background: #fecaca;
+    }
+
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .tpl-card.selected .check-dot {
+      display: inline-flex;
+    }
+
+    /* Step 2: School Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.span-2 {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 680px) {
+      .field.span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      padding: 3px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .logo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .logo-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+      object-fit: contain;
+      background: var(--surface-subtle);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Step 3: Excel & Bulk Photos */
+    .upload-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      background: var(--surface-subtle);
+      transition: all 0.18s ease;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .drop-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .drop-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .columns-strip {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .columns-strip code {
+      font-family: "JetBrains Mono", monospace;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      color: #0f172a;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+
+    /* Step 4: Generated Cards Grid */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 540px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================
+       BALANCED 2-COLUMN ID CARD LAYOUT
+       =========================== */
+    .id-card-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 560px;
+      justify-self: center;
+    }
+
+    .id-card {
+      --card-bg: #ffffff;
+      --card-bg-image: none;
+      --card-bg-size: cover;
+      --card-bg-repeat: no-repeat;
+      --card-bg-pos: center;
+      --card-ink: #0f172a;
+      --card-muted: #64748b;
+      --card-primary: #1d4ed8;
+      --card-accent: #7c3aed;
+      --card-secondary: #eff6ff;
+      --card-border: #cbd5e1;
+      --card-header-text: #ffffff;
+      --card-sign-bg: #1d4ed8;
+
+      width: 100%;
+      min-height: 296px;
+      border-radius: 16px;
+      background-color: var(--card-bg);
+      background-image: var(--card-bg-image);
+      background-size: var(--card-bg-size);
+      background-repeat: var(--card-bg-repeat);
+      background-position: var(--card-bg-pos);
+      color: var(--card-ink);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .idc-bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .idc-bg-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .idc-bg-image-overlay {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .idc-header,
+    .idc-body,
+    .idc-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .idc-header {
+      background: var(--card-primary);
+      color: var(--card-header-text);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .idc-school-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .idc-school-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .idc-school-name {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .idc-school-meta {
+      font-size: 10px;
+      opacity: 0.92;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .idc-session-tag {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 9.8px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2-Column Body */
+    .idc-body {
+      flex: 1;
+      padding: 14px 16px 12px;
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .idc-body--compact {
+      grid-template-columns: 108px 1fr;
+      gap: 14px;
+      padding: 12px 14px;
+    }
+
+    @media (max-width: 540px) {
+      .idc-body {
+        grid-template-columns: 104px 1fr;
+        gap: 12px;
+        padding: 12px;
+      }
+    }
+
+    .idc-left-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .idc-student-id-slot {
+      width: 118px;
+      text-align: center;
+      background: var(--card-secondary);
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px;
+      padding: 3px 6px;
+      line-height: 1.15;
+    }
+
+    .idc-student-id-slot--compact {
+      width: 96px;
+    }
+
+    @media (max-width: 540px) {
+      .idc-student-id-slot {
+        width: 100px;
+      }
+    }
+
+    .idc-id-label {
+      display: block;
+      font-size: 7.2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--card-muted);
+      margin-bottom: 1px;
+    }
+
+    .idc-id-value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--card-primary);
+      display: inline-block;
+      min-width: 44px;
+    }
+
+    .idc-photo-frame {
+      width: 118px;
+      height: 132px;
+      border-radius: 10px;
+      border: 2px solid var(--card-primary);
+      background: var(--card-secondary);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .idc-photo-frame--compact {
+      width: 96px;
+      height: 108px;
+      cursor: default;
+    }
+
+    @media (max-width: 540px) {
+      .idc-photo-frame {
+        width: 100px;
+        height: 116px;
+      }
+    }
+
+    .idc-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .idc-photo-placeholder {
+      text-align: center;
+      padding: 6px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--card-muted);
+    }
+
+    .idc-photo-hint {
+      font-size: 8.5px;
+      color: var(--card-muted);
+      text-align: center;
+      width: 100%;
+    }
+
+    .idc-mid-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .idc-student-name {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--card-ink);
+      line-height: 1.15;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--card-primary);
+      word-break: break-word;
+    }
+
+    .idc-fields-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      line-height: 1.28;
+    }
+
+    .idc-fields-list--compact {
+      font-size: 10px;
+      gap: 2.5px;
+    }
+
+    .idc-row {
+      display: flex;
+      gap: 5px;
+      align-items: baseline;
+      min-width: 0;
+    }
+
+    .idc-k {
+      font-weight: 700;
+      color: var(--card-muted);
+      white-space: nowrap;
+      font-size: 9.8px;
+    }
+
+    .idc-v {
+      font-weight: 600;
+      color: var(--card-ink);
+      word-break: break-word;
+      min-width: 24px;
+    }
+
+    /* Inline editable affordance */
+    [contenteditable="true"] {
+      border-radius: 4px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+      cursor: text;
+    }
+    [contenteditable="true"]:hover {
+      background: rgba(79, 70, 229, 0.08);
+    }
+    [contenteditable="true"]:focus {
+      outline: none;
+      background: rgba(79, 70, 229, 0.12);
+      box-shadow: 0 0 0 1.5px var(--card-primary);
+      padding: 0 3px;
+    }
+
+    /* Card Footer */
+    .idc-footer {
+      background: var(--card-secondary);
+      border-top: 1px solid var(--card-border);
+      padding: 7px 16px;
+      font-size: 9.2px;
+      color: var(--card-muted);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .idc-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding-bottom: 1px;
+    }
+
+    .idc-footer-motto {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .idc-footer-phone {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 8.6px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .idc-sign-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      min-width: 112px;
+      background: color-mix(in srgb, var(--card-sign-bg) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--card-sign-bg) 32%, transparent);
+      border-radius: 7px;
+      padding: 3px 8px 2px;
+    }
+
+    .idc-sign-line {
+      width: 100%;
+      border-bottom: 1px solid var(--card-muted);
+      height: 10px;
+      margin-bottom: 2px;
+      opacity: 0.8;
+    }
+
+    .idc-sig {
+      font-size: 7.4px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--card-primary);
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .card-mini-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      font-size: 11.5px;
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* ===========================
+       CREATE TEMPLATE MODAL
+       =========================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bg-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .bg-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .bg-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+
+    @media (max-width: 540px) {
+      .bg-presets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .bg-preset-btn {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 0;
+      height: 76px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      text-align: left;
+    }
+
+    .bg-preset-btn:hover {
+      border-color: #a5b4fc;
+      transform: translateY(-1px);
+    }
+
+    .bg-preset-btn.active {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.24);
+    }
+
+    .bg-preset-mini-hdr {
+      height: 14px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      opacity: 0.92;
+    }
+
+    .bg-preset-label {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 4px 6px;
+      text-align: left;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bg-preset-sub {
+      display: block;
+      font-size: 7.8px;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .bg-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .palette-section {
+      margin-top: 12px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .palette-chip {
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .palette-chip:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .palette-dots {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .palette-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      margin-left: -3px;
+    }
+
+    .palette-dots i:first-child {
+      margin-left: 0;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff !important;
+      }
+      .topbar,
+      .hero,
+      #step-template,
+      #step-school,
+      #step-students,
+      .toolbar-row,
+      .card-mini-bar,
+      .idc-photo-hint,
+      .modal-overlay {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .section-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .section-head {
+        display: none;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .id-card-wrapper {
+        max-width: 100%;
+      }
+      .id-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-wrap">
+        <div class="logo-mark">BC</div>
+        <div>
+          <div class="logo-title">BadgeCraft Studio</div>
+          <div class="logo-sub">School ID Card Designer &amp; Bulk Excel Generator</div>
+        </div>
+      </div>
+
+      <nav class="step-pills" aria-label="Workflow steps">
+        <a href="#step-template" class="step-pill active" id="navTemplatePill">1. Templates (20)</a>
+        <a href="#step-school" class="step-pill">2. School Details</a>
+        <a href="#step-students" class="step-pill">3. Excel Upload</a>
+        <a href="#step-cards" class="step-pill">4. All ID Cards</a>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="btn-secondary" id="btnLoadDemo">Load Sample Class</button>
+        <button type="button" class="btn-emerald" id="btnPrintAll">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div>
+        <h1>Create Every Student’s ID Card in One Go</h1>
+        <p>
+          Pick from 20 curated templates or design your own with <strong>CREATE</strong>. Edit any student's name or details
+          directly on the card, upload Excel sheets, and print everything cleanly.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statTemplateCount">20</div>
+          <div class="stat-label">Card Templates</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statStudentCount">4</div>
+          <div class="stat-label">ID Cards Ready</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: Choose Template -->
+    <section id="step-template" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="step-tag">Step 01 • Theme &amp; Layout</span>
+          <h2 class="section-title">Choose or CREATE an ID Card Template</h2>
+          <p class="section-desc">
+            Select any of the 20 built-in templates below, or click <strong>+ CREATE Template</strong> to design and save your own custom theme.
+          </p>
+        </div>
+        <button type="button" class="btn-create" id="btnOpenCreateModal">+ CREATE Template</button>
+      </div>
+
+      <div class="templates-grid" id="templatesGrid"></div>
+    </section>
+
+    <!-- STEP 2: School Details -->
+    <section id="step-school" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="step-tag">Step 02 • Institution Profile</span>
+          <h2 class="section-title">Fill School Details</h2>
+          <p class="section-desc">
+            These details appear at the top and footer of every generated student ID card and update live as you type.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="schoolName">School Name *</label>
+          <input type="text" id="schoolName" value="Oakridge International Public School" placeholder="e.g. Oakridge International School" />
+        </div>
+
+        <div class="field">
+          <label for="schoolPhone">School Phone No. *</label>
+          <input type="tel" id="schoolPhone" value="+91 98230 44120" placeholder="e.g. +91 98765 43210" />
+        </div>
+
+        <div class="field">
+          <label for="schoolEmail">School Email</label>
+          <input type="email" id="schoolEmail" value="info@oakridgeschool.edu" placeholder="admissions@school.edu" />
+        </div>
+
+        <div class="field">
+          <label for="academicSession">Academic Session</label>
+          <input type="text" id="academicSession" value="2026-2027" placeholder="2026-2027" />
+        </div>
+
+        <div class="field">
+          <label for="principalName">Principal / Authority Title</label>
+          <input type="text" id="principalName" value="Principal Sign" placeholder="Principal Sign" />
+        </div>
+
+        <div class="field span-2">
+          <label for="schoolAddress">School Address</label>
+          <input type="text" id="schoolAddress" value="14 Green Park Avenue, Civil Lines, Maharashtra" placeholder="Street, City, State, PIN" />
+        </div>
+
+        <div class="field">
+          <label for="schoolTagline">Motto / Tagline</label>
+          <input type="text" id="schoolTagline" value="Knowledge • Character • Excellence" placeholder="School motto" />
+        </div>
+
+        <div class="field">
+          <label for="schoolLogoInput">School Logo (Optional)</label>
+          <div class="logo-preview-box">
+            <img id="schoolLogoPreview" class="logo-thumb" alt="School logo preview" src="" style="display:none;" />
+            <div id="schoolLogoPlaceholder" class="logo-thumb" style="display:grid;place-items:center;font-size:10px;font-weight:700;color:#64748b;">LOGO</div>
+            <input type="file" id="schoolLogoInput" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="schoolLogo2Input">Second School Logo / Emblem (Optional)</label>
+          <div class="logo-preview-box">
+            <img id="schoolLogo2Preview" class="logo-thumb" alt="Second school logo preview" src="" style="display:none;" />
+            <div id="schoolLogo2Placeholder" class="logo-thumb" style="display:grid;place-items:center;font-size:10px;font-weight:700;color:#64748b;">LOGO 2</div>
+            <input type="file" id="schoolLogo2Input" accept="image/*" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Upload Excel & Bulk Photos -->
+    <section id="step-students" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="step-tag">Step 03 • Batch Student Data</span>
+          <h2 class="section-title">Upload Student Excel File</h2>
+          <p class="section-desc">
+            Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> file containing all students.
+            Every row is converted into an ID card at once.
+          </p>
+        </div>
+        <button type="button" class="btn-secondary" id="btnDownloadSample">
+          Download Sample Excel (.xlsx)
+        </button>
+      </div>
+
+      <div class="upload-panel">
+        <div class="drop-zone" id="excelDropZone">
+          <div class="drop-title">1. Student Excel / CSV File</div>
+          <div class="drop-hint">Drag &amp; drop your spreadsheet here or choose a file.</div>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
+        </div>
+
+        <div class="drop-zone" id="photoDropZone">
+          <div class="drop-title">2. Bulk Student Photos (Optional)</div>
+          <div class="drop-hint">
+            Select multiple photos named like <code>STD-101.jpg</code> or <code>ADM-1042.png</code> to auto-match Student ID or Admission No.
+          </div>
+          <input type="file" id="bulkPhotosInput" accept="image/*" multiple="" />
+        </div>
+      </div>
+
+      <div class="columns-strip">
+        <strong>Supported Excel column names:</strong>
+        <code>Student ID</code>,
+        <code>Student Name</code>,
+        <code>Father Name</code>,
+        <code>Mother Name</code>,
+        <code>Date of Birth</code>,
+        <code>Class</code>,
+        <code>Admission No.</code>,
+        <code>Blood Group</code>,
+        <code>Father/Mother Phone No.</code>,
+        <code>Address</code>.
+      </div>
+
+      <div class="status-banner" id="uploadStatus">
+        <span id="uploadStatusText">Loaded 4 sample students so you can preview immediately.</span>
+        <button type="button" class="link-btn" id="btnClearStudents">Clear List</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Generated ID Cards -->
+    <section id="step-cards" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="step-tag">Step 04 • Live Output &amp; Inline Editing</span>
+          <h2 class="section-title">Generated Student ID Cards (<span id="cardCountHeading">4</span>)</h2>
+          <p class="section-desc">
+            <strong>Click any Student Name, Student ID, or detail directly on a card to edit it</strong>—changes save automatically.
+            Click any photo box to upload a photo.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;">
+          <input type="text" id="searchInput" placeholder="Search by name, Student ID, class, or admission no..." style="max-width:340px;" />
+        </div>
+        <button type="button" class="btn-primary" id="btnAddBlankCard">+ Add Blank Student Card</button>
+      </div>
+
+      <input type="file" id="singlePhotoPicker" accept="image/*" style="display:none;" />
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <!-- CREATE Custom Template Modal (Closed by default) -->
+  <div class="modal-overlay" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 id="createModalTitle" style="margin:0;font-family:'Fraunces',Georgia,serif;font-size:22px;">CREATE Your Own Template</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--ink-muted);">Compare KV/school-ID backgrounds, pick colors, and save permanently.</p>
+        </div>
+        <button type="button" class="btn-secondary" id="btnCloseCreateModal" style="padding:6px 12px;">✕ Close</button>
+      </div>
+
+      <div class="modal-grid">
+        <div>
+          <div class="field">
+            <label for="ctName">Template Name *</label>
+            <input type="text" id="ctName" placeholder="e.g. Campus Royal Gold" value="My Custom Theme" />
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="ctVibe">Style / Description</label>
+            <input type="text" id="ctVibe" placeholder="e.g. Vibrant • School House" value="Custom Designed" />
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="ctStudentName">Sample Student Name (Preview)</label>
+            <input type="text" id="ctStudentName" placeholder="e.g. Aarav Sharma" value="Aarav Sharma" />
+          </div>
+          <details style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-subtle);">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#334155;">Edit All Preview Details (Optional)</summary>
+            <div class="color-grid" style="margin-top:8px;">
+              <div class="field">
+                <label for="ctPreviewId">Student ID</label>
+                <input type="text" id="ctPreviewId" value="SID-001" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewSession">Session</label>
+                <input type="text" id="ctPreviewSession" value="2026-2027" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewFather">Father Name</label>
+                <input type="text" id="ctPreviewFather" value="Rajesh Sharma" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewMother">Mother Name</label>
+                <input type="text" id="ctPreviewMother" value="Sunita Sharma" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewDob">Date of Birth</label>
+                <input type="text" id="ctPreviewDob" value="14/05/2014" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewClass">Class</label>
+                <input type="text" id="ctPreviewClass" value="VI - A" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewAdmn">Admn No.</label>
+                <input type="text" id="ctPreviewAdmn" value="ADM-1042" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewBlood">Blood Group</label>
+                <input type="text" id="ctPreviewBlood" value="B+" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewPhone">Father/Mother Phone</label>
+                <input type="text" id="ctPreviewPhone" value="+91 98201 55101" />
+              </div>
+              <div class="field">
+                <label for="ctPreviewAddress">Address</label>
+                <input type="text" id="ctPreviewAddress" value="42 Lotus Residency, Pune" />
+              </div>
+            </div>
+          </details>
+
+          <div class="bg-section">
+            <div class="bg-section-head">
+              <label style="margin:0;">Background Showcase (24 Designs • Compare &amp; Pick)</label>
+              <button type="button" class="link-btn" id="btnClearBgImage" style="display:none;">Remove Image</button>
+            </div>
+            <div class="bg-presets-grid" id="bgPresetsGrid" role="listbox" aria-label="Background design options"></div>
+            <div class="bg-upload-row">
+              <input type="file" id="ctBgImageInput" accept="image/*" style="flex:1;min-width:190px;padding:7px 10px;font-size:12px;" />
+            </div>
+
+            <div class="palette-section">
+              <label style="margin:0;">12 One-Click Color Palettes</label>
+              <div class="palette-grid" id="colorPalettesGrid"></div>
+            </div>
+          </div>
+
+          <div class="color-grid">
+            <div class="field">
+              <label for="ctPrimary">Header / Primary</label>
+              <input type="color" id="ctPrimary" value="#7e22ce" />
+            </div>
+            <div class="field">
+              <label for="ctAccent">Ribbon Accent</label>
+              <input type="color" id="ctAccent" value="#2563eb" />
+            </div>
+            <div class="field">
+              <label for="ctBg">Card Background</label>
+              <input type="color" id="ctBg" value="#ffffff" />
+            </div>
+            <div class="field">
+              <label for="ctSecondary">Soft Accent / Footer</label>
+              <input type="color" id="ctSecondary" value="#faf5ff" />
+            </div>
+            <div class="field">
+              <label for="ctBorder">Border Color</label>
+              <input type="color" id="ctBorder" value="#e9d5ff" />
+            </div>
+            <div class="field">
+              <label for="ctInk">Main Text</label>
+              <input type="color" id="ctInk" value="#1e1b4b" />
+            </div>
+            <div class="field">
+              <label for="ctMuted">Muted Label</label>
+              <input type="color" id="ctMuted" value="#64748b" />
+            </div>
+            <div class="field">
+              <label for="ctHeaderText">Header Text</label>
+              <input type="color" id="ctHeaderText" value="#ffffff" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;margin-bottom:8px;">Live Preview</label>
+          <article class="id-card" id="ctPreviewCard" style="min-height:286px;">
+            <div class="idc-bg-layer" id="ctPreviewBgLayer" aria-hidden="true"></div>
+            <header class="idc-header">
+              <div class="idc-school-left">
+                <div class="idc-school-logo" id="ctPreviewLogo1" style="display:grid;place-items:center;font-weight:800;font-size:11px;color:#0f172a;">SCH</div>
+                <div>
+                  <div class="idc-school-name" id="ctPreviewSchoolName">Oakridge International Public School</div>
+                  <div class="idc-school-meta" id="ctPreviewSchoolMeta">14 Green Park Avenue, Civil Lines, Maharashtra | Tel: +91 98230 44120</div>
+                </div>
+                <div class="idc-school-logo" id="ctPreviewLogo2" style="display:none;place-items:center;font-weight:800;font-size:10px;color:#0f172a;">L2</div>
+              </div>
+              <div class="idc-session-tag">2026-2027</div>
+            </header>
+            <div class="idc-body idc-body--compact">
+              <div class="idc-left-col">
+                <div class="idc-student-id-slot idc-student-id-slot--compact">
+                  <span class="idc-id-label">Student ID</span>
+                  <span class="idc-id-value" id="ctPreviewStudentId" contenteditable="true" spellcheck="false" title="Click to edit preview Student ID">SID-001</span>
+                </div>
+                <div class="idc-photo-frame idc-photo-frame--compact">
+                  <div class="idc-photo-placeholder">Photo</div>
+                </div>
+              </div>
+              <div class="idc-mid-col">
+                <div class="idc-student-name" id="ctPreviewStudentName" contenteditable="true" spellcheck="false" title="Type or edit preview Student Name" style="font-size:16.5px;">Aarav Sharma</div>
+                <div class="idc-fields-list idc-fields-list--compact">
+                  <div class="idc-row"><span class="idc-k">Father Name:</span><span class="idc-v" id="ctPreviewFatherVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewFather">Rajesh Sharma</span></div>
+                  <div class="idc-row"><span class="idc-k">Mother Name:</span><span class="idc-v" id="ctPreviewMotherVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewMother">Sunita Sharma</span></div>
+                  <div class="idc-row"><span class="idc-k">Date of Birth:</span><span class="idc-v" id="ctPreviewDobVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewDob">14/05/2014</span></div>
+                  <div class="idc-row"><span class="idc-k">Class:</span><span class="idc-v" id="ctPreviewClassVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewClass">VI - A</span></div>
+                  <div class="idc-row"><span class="idc-k">Admn No.:</span><span class="idc-v" id="ctPreviewAdmnVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewAdmn">ADM-1042</span></div>
+                  <div class="idc-row"><span class="idc-k">Blood Group:</span><span class="idc-v" id="ctPreviewBloodVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewBlood">B+</span></div>
+                  <div class="idc-row"><span class="idc-k">Father/Mother Phone:</span><span class="idc-v" id="ctPreviewPhoneVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewPhone">+91 98201 55101</span></div>
+                  <div class="idc-row"><span class="idc-k">Address:</span><span class="idc-v" id="ctPreviewAddressVal" contenteditable="true" spellcheck="false" data-sync-input="ctPreviewAddress">42 Lotus Residency, Pune</span></div>
+                </div>
+              </div>
+            </div>
+            <footer class="idc-footer">
+              <div class="idc-footer-left">
+                <span class="idc-footer-motto" id="ctPreviewMotto">Knowledge • Character • Excellence</span>
+                <span class="idc-footer-phone" id="ctPreviewSchoolPhone">+91 98230 44120</span>
+              </div>
+              <div class="idc-sign-box">
+                <div class="idc-sign-line" aria-hidden="true"></div>
+                <span class="idc-sig" id="ctPreviewPrincipal">Principal Sign</span>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnCancelCreate">Cancel</button>
+        <button type="button" class="btn-create" id="btnSaveCustomTemplate">Save &amp; Apply Template</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CUSTOM_STORAGE_KEY = "badgecraft_custom_templates_v1";
+
+    // 20 Built-in Templates with distinct color palettes & SVG background artwork presets
+    const BUILTIN_TEMPLATES = [
+      { id: "theme-royal-classic", name: "Royal Classic", vibe: "Deep Navy • Formal", bg: "#ffffff", ink: "#0f172a", muted: "#475569", primary: "#1e3a8a", accent: "#d97706", secondary: "#eff6ff", border: "#bfdbfe", signBg: "#1e3a8a", headerText: "#ffffff", bgPresetId: "kv-navy-gold-arc" },
+      { id: "theme-modern-indigo", name: "Modern Indigo", vibe: "Crisp Indigo • Academic", bg: "#ffffff", ink: "#111827", muted: "#6b7280", primary: "#4f46e5", accent: "#06b6d4", secondary: "#eef2ff", border: "#c7d2fe", signBg: "#4f46e5", headerText: "#ffffff", bgPresetId: "waves-sky" },
+      { id: "theme-emerald-forest", name: "Emerald Grove", vibe: "Forest Green • Campus", bg: "#ffffff", ink: "#06281e", muted: "#3f6255", primary: "#047857", accent: "#10b981", secondary: "#ecfdf5", border: "#a7f3d0", signBg: "#047857", headerText: "#ffffff", bgPresetId: "meadow-mist" },
+      { id: "theme-crimson-heritage", name: "Crimson Crest", vibe: "Ruby Red • Heritage", bg: "#fffdfd", ink: "#1f1215", muted: "#6b4c52", primary: "#be123c", accent: "#f43f5e", secondary: "#fff1f2", border: "#fecdd3", signBg: "#be123c", headerText: "#ffffff", bgPresetId: "diag-rose" },
+      { id: "theme-amber-gold", name: "Amber Gold", vibe: "Warm Gold • Honors", bg: "#fffdf7", ink: "#291d06", muted: "#785b18", primary: "#b45309", accent: "#eab308", secondary: "#fef3c7", border: "#fde68a", signBg: "#b45309", headerText: "#ffffff", bgPresetId: "dots-gold" },
+      { id: "theme-ocean-teal", name: "Ocean Teal", vibe: "Aqua Teal • Modern", bg: "#ffffff", ink: "#082f49", muted: "#3b6978", primary: "#0e7490", accent: "#0284c7", secondary: "#ecfeff", border: "#a5f3fc", signBg: "#0e7490", headerText: "#ffffff", bgPresetId: "kv-tri-wing" },
+      { id: "theme-sunset-coral", name: "Sunset Coral", vibe: "Vibrant Coral • Junior", bg: "#ffffff", ink: "#271712", muted: "#7c584c", primary: "#ea580c", accent: "#ec4899", secondary: "#fff7ed", border: "#fed7aa", signBg: "#ea580c", headerText: "#ffffff", bgPresetId: "sunset-bloom" },
+      { id: "theme-plum-scholar", name: "Plum Scholar", vibe: "Royal Violet • Arts", bg: "#ffffff", ink: "#221036", muted: "#644a7d", primary: "#7e22ce", accent: "#c026d3", secondary: "#faf5ff", border: "#e9d5ff", signBg: "#7e22ce", headerText: "#ffffff", bgPresetId: "rings-royal" },
+      { id: "theme-slate-minimal", name: "Slate Minimal", vibe: "Charcoal • Clean", bg: "#ffffff", ink: "#18181b", muted: "#71717a", primary: "#334155", accent: "#64748b", secondary: "#f4f4f5", border: "#d4d4d8", signBg: "#334155", headerText: "#ffffff", bgPresetId: "diag-slate" },
+      { id: "theme-midnight-pro", name: "Midnight Pro", vibe: "Dark Pro • Contrast", bg: "#0b1120", ink: "#f9fafb", muted: "#9ca3af", primary: "#2563eb", accent: "#22d3ee", secondary: "#172554", border: "#1e40af", signBg: "#2563eb", headerText: "#ffffff", bgPresetId: "constellation" },
+      { id: "theme-mint-pastel", name: "Mint Breeze", vibe: "Soft Mint • Early Years", bg: "#fafffc", ink: "#13382c", muted: "#4b7768", primary: "#0d9488", accent: "#2dd4bf", secondary: "#ccfbf1", border: "#99f6e4", signBg: "#0d9488", headerText: "#ffffff", bgPresetId: "aurora-pastel" },
+      { id: "theme-sport-dynamic", name: "Sport Red", vibe: "Bold Red • Athletics", bg: "#ffffff", ink: "#0f172a", muted: "#475569", primary: "#dc2626", accent: "#f97316", secondary: "#fef2f2", border: "#fca5a5", signBg: "#dc2626", headerText: "#ffffff", bgPresetId: "chevron-crest" },
+      { id: "theme-sage-botanical", name: "Sage Botanical", vibe: "Soft Sage • Eco Campus", bg: "#fcfefd", ink: "#1c2b21", muted: "#536b5b", primary: "#3f6212", accent: "#65a30d", secondary: "#f0fdf4", border: "#bbf7d0", signBg: "#3f6212", headerText: "#ffffff", bgPresetId: "linen-paper" },
+      { id: "theme-berry-velvet", name: "Berry Velvet", vibe: "Deep Berry • Ribbon", bg: "#fffafc", ink: "#311022", muted: "#7c4764", primary: "#9d174d", accent: "#c026d3", secondary: "#fdf2f8", border: "#fbcfe8", signBg: "#9d174d", headerText: "#ffffff", bgPresetId: "kv-magenta-swoosh" },
+      { id: "theme-cobalt-tech", name: "Cobalt Tech", vibe: "Electric Blue • STEM", bg: "#f0f9ff", ink: "#0c1e3a", muted: "#436089", primary: "#0284c7", accent: "#38bdf8", secondary: "#e0f2fe", border: "#bae6fd", signBg: "#0284c7", headerText: "#ffffff", bgPresetId: "grid-blueprint" },
+      { id: "theme-rose-quartz", name: "Rose Quartz", vibe: "Blush Pink • Primary", bg: "#fffcfd", ink: "#3b1724", muted: "#885468", primary: "#e11d48", accent: "#fb7185", secondary: "#fff1f2", border: "#fecdd3", signBg: "#e11d48", headerText: "#ffffff", bgPresetId: "dots-indigo" },
+      { id: "theme-copper-bronze", name: "Copper Bronze", vibe: "Warm Bronze • Prep", bg: "#fffdfb", ink: "#2c1b10", muted: "#7a5841", primary: "#9a3412", accent: "#d97706", secondary: "#fff7ed", border: "#fed7aa", signBg: "#9a3412", headerText: "#ffffff", bgPresetId: "kv-watermark-crest" },
+      { id: "theme-arctic-ice", name: "Arctic Ice", vibe: "Cool Frost • Minimal", bg: "#f8fafc", ink: "#0f172a", muted: "#475569", primary: "#0369a1", accent: "#06b6d4", secondary: "#e0f2fe", border: "#bae6fd", signBg: "#0369a1", headerText: "#ffffff", bgPresetId: "solid-clean" },
+      { id: "theme-forest-night", name: "Forest Night", vibe: "Dark Pro • Cyber Mint", bg: "#071b14", ink: "#ecfdf5", muted: "#86efac", primary: "#10b981", accent: "#34d399", secondary: "#123225", border: "#166534", signBg: "#10b981", headerText: "#ffffff", bgPresetId: "neon-emerald" },
+      { id: "theme-sunflower-pop", name: "Sunflower Pop", vibe: "KV Style • Kids & Pre-K", bg: "#ffffff", ink: "#1e1b4b", muted: "#5b5575", primary: "#7e22ce", accent: "#2563eb", secondary: "#faf5ff", border: "#e9d5ff", signBg: "#7e22ce", headerText: "#ffffff", bgPresetId: "kv-violet-ribbon" }
+    ];
+
+    // 24 Background Showcase Presets
+    const BACKGROUND_PRESETS = [
+      { id: "kv-violet-ribbon", name: "KV Violet Arc", tag: "Best for KV/School", bg: "#ffffff", css: "linear-gradient(180deg, #ffffff 0%, #faf5ff 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "kv-watermark-crest", name: "Crest Watermark", tag: "Best for Formal", bg: "#ffffff", css: "linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "kv-magenta-swoosh", name: "Magenta Swoosh", tag: "Best for Ribbon", bg: "#fffafc", css: "linear-gradient(145deg, #fffafc 0%, #fdf2f8 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "kv-tri-wing", name: "Tri-Wing ID", tag: "Best for KV/School", bg: "#ffffff", css: "linear-gradient(125deg, #ede9fe 0%, #ffffff 48%, #fdf2f8 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "kv-seal-grid", name: "Seal & Microgrid", tag: "Best for Formal", bg: "#faf9ff", css: "linear-gradient(180deg, #faf9ff 0%, #f3e8ff 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "kv-navy-gold-arc", name: "Navy Gold Arc", tag: "Best for Heritage", bg: "#ffffff", css: "linear-gradient(90deg, #eff6ff 0%, #ffffff 55%)", size: "cover", repeat: "no-repeat" },
+      { id: "solid-clean", name: "Crisp Ivory", tag: "Best for Formal", bg: "#ffffff", css: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "aurora-pastel", name: "Pastel Aurora", tag: "Best for Kids", bg: "#eef2ff", css: "linear-gradient(135deg, #eef2ff 0%, #e0f2fe 55%, #fce7f3 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "sunset-bloom", name: "Sunset Bloom", tag: "Best for Kids", bg: "#fff7ed", css: "linear-gradient(125deg, #ffedd5 0%, #fef3c7 52%, #fce7f3 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "meadow-mist", name: "Meadow Mist", tag: "Best for Heritage", bg: "#ecfdf5", css: "linear-gradient(140deg, #f0fdf4 0%, #ccfbf1 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "royal-velvet", name: "Royal Velvet", tag: "Best for Dark Pro", bg: "#1e1b4b", css: "linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #0f172a 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "deep-ocean", name: "Deep Ocean", tag: "Best for Dark Pro", bg: "#082f49", css: "linear-gradient(135deg, #082f49 0%, #0e7490 65%, #155e75 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "dots-indigo", name: "Indigo Dots", tag: "Best for Ribbon", bg: "#f8faff", css: "linear-gradient(180deg, #f8faff 0%, #eef2ff 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "dots-gold", name: "Gold Polka", tag: "Best for Kids", bg: "#fffdf7", css: "linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "grid-blueprint", name: "Blueprint Grid", tag: "Best for STEM", bg: "#f0f9ff", css: "linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "neon-grid", name: "Neon Grid", tag: "Best for Dark Pro", bg: "#090d16", css: "linear-gradient(135deg, #090d16 0%, #111827 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "diag-slate", name: "Diagonal Slate", tag: "Best for Formal", bg: "#ffffff", css: "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "diag-rose", name: "Rose Stripes", tag: "Best for Ribbon", bg: "#fffcfd", css: "linear-gradient(180deg, #fffcfd 0%, #ffe4e6 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "chevron-crest", name: "Chevron Crest", tag: "Best for STEM", bg: "#f8fafc", css: "linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "rings-royal", name: "Royal Rings", tag: "Best for KV/School", bg: "#f5f3ff", css: "linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "constellation", name: "Constellation", tag: "Best for Dark Pro", bg: "#0b1120", css: "linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "waves-sky", name: "Sky Waves", tag: "Best for STEM", bg: "#f8fafc", css: "linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "neon-emerald", name: "Cyber Mint", tag: "Best for Dark Pro", bg: "#071b14", css: "linear-gradient(135deg, #071b14 0%, #0f2e22 100%)", size: "cover", repeat: "no-repeat" },
+      { id: "linen-paper", name: "Linen Grain", tag: "Best for Heritage", bg: "#faf7f2", css: "linear-gradient(180deg, #faf7f2 0%, #f5f5f4 100%)", size: "cover", repeat: "no-repeat" }
+    ];
+
+    // 12 One-Click Coordinated Color Palettes
+    const COLOR_PALETTES = [
+      { name: "KV Violet-Blue", primary: "#7e22ce", accent: "#2563eb", bg: "#ffffff", secondary: "#faf5ff", border: "#e9d5ff", ink: "#1e1b4b", muted: "#64748b", signBg: "#7e22ce", headerText: "#ffffff" },
+      { name: "Royal Navy-Gold", primary: "#1e3a8a", accent: "#d97706", bg: "#ffffff", secondary: "#eff6ff", border: "#bfdbfe", ink: "#0f172a", muted: "#475569", signBg: "#1e3a8a", headerText: "#ffffff" },
+      { name: "Emerald-Mint", primary: "#047857", accent: "#10b981", bg: "#ffffff", secondary: "#ecfdf5", border: "#a7f3d0", ink: "#06281e", muted: "#3f6255", signBg: "#047857", headerText: "#ffffff" },
+      { name: "Crimson-Rose", primary: "#be123c", accent: "#fb7185", bg: "#fffdfd", secondary: "#fff1f2", border: "#fecdd3", ink: "#1f1215", muted: "#6b4c52", signBg: "#be123c", headerText: "#ffffff" },
+      { name: "Cobalt-Cyan", primary: "#0284c7", accent: "#06b6d4", bg: "#f8fafc", secondary: "#e0f2fe", border: "#bae6fd", ink: "#0c1e3a", muted: "#436089", signBg: "#0284c7", headerText: "#ffffff" },
+      { name: "Sunset-Amber", primary: "#ea580c", accent: "#f59e0b", bg: "#fffdf7", secondary: "#fff7ed", border: "#fed7aa", ink: "#271712", muted: "#7c584c", signBg: "#ea580c", headerText: "#ffffff" },
+      { name: "Plum-Lavender", primary: "#6d28d9", accent: "#c084fc", bg: "#faf5ff", secondary: "#f3e8ff", border: "#ddd6fe", ink: "#221036", muted: "#644a7d", signBg: "#6d28d9", headerText: "#ffffff" },
+      { name: "Slate-Silver", primary: "#334155", accent: "#94a3b8", bg: "#ffffff", secondary: "#f4f4f5", border: "#cbd5e1", ink: "#18181b", muted: "#64748b", signBg: "#334155", headerText: "#ffffff" },
+      { name: "Midnight-Neon", primary: "#2563eb", accent: "#22d3ee", bg: "#090d16", secondary: "#172554", border: "#1e40af", ink: "#f9fafb", muted: "#9ca3af", signBg: "#2563eb", headerText: "#ffffff" },
+      { name: "Forest-Lime", primary: "#3f6212", accent: "#84cc16", bg: "#fcfefd", secondary: "#f0fdf4", border: "#bef264", ink: "#1c2b21", muted: "#536b5b", signBg: "#3f6212", headerText: "#ffffff" },
+      { name: "Berry-Blush", primary: "#9d174d", accent: "#f472b6", bg: "#fffafc", secondary: "#fdf2f8", border: "#fbcfe8", ink: "#311022", muted: "#7c4764", signBg: "#9d174d", headerText: "#ffffff" },
+      { name: "Copper-Sand", primary: "#9a3412", accent: "#d97706", bg: "#faf7f2", secondary: "#ffedd5", border: "#fed7aa", ink: "#2c1b10", muted: "#7a5841", signBg: "#9a3412", headerText: "#ffffff" }
+    ];
+
+    const SAMPLE_STUDENTS = [
+      {
+        studentId: "SID-2026-001",
+        studentName: "Aarav Sharma",
+        fatherName: "Rajesh Sharma",
+        motherName: "Sunita Sharma",
+        dob: "14/05/2014",
+        studentClass: "VI - A",
+        admissionNo: "ADM-1042",
+        penNo: "27091488210",
+        bloodGroup: "B+",
+        phone: "+91 98201 55101",
+        address: "42 Lotus Residency, MG Road, Pune",
+        photo: ""
+      },
+      {
+        studentId: "SID-2026-002",
+        studentName: "Ananya Deshmukh",
+        fatherName: "Vikram Deshmukh",
+        motherName: "Pooja Deshmukh",
+        dob: "09/11/2013",
+        studentClass: "VII - B",
+        admissionNo: "ADM-1089",
+        penNo: "27091488345",
+        bloodGroup: "O+",
+        phone: "+91 97654 22190",
+        address: "19 Shanti Nagar, Station Road, Nagpur",
+        photo: ""
+      },
+      {
+        studentId: "SID-2026-003",
+        studentName: "Rohan Kulkarni",
+        fatherName: "Sandeep Kulkarni",
+        motherName: "Kavita Kulkarni",
+        dob: "23/02/2015",
+        studentClass: "V - A",
+        admissionNo: "ADM-1124",
+        penNo: "27091488512",
+        bloodGroup: "A+",
+        phone: "+91 94221 77834",
+        address: "8 Palm Grove Colony, Akola",
+        photo: ""
+      },
+      {
+        studentId: "SID-2026-004",
+        studentName: "Meera Nair",
+        fatherName: "Arjun Nair",
+        motherName: "Deepa Nair",
+        dob: "30/07/2012",
+        studentClass: "VIII - C",
+        admissionNo: "ADM-0978",
+        penNo: "27091488019",
+        bloodGroup: "AB+",
+        phone: "+91 98901 66412",
+        address: "105 Lakeview Enclave, Civil Lines",
+        photo: ""
+      }
+    ];
+
+    function loadCustomTemplates() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomTemplates(list) {
+      try {
+        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore storage quota errors if a large image is uploaded
+      }
+    }
+
+    let customTemplates = loadCustomTemplates();
+    let selectedTemplateId = BUILTIN_TEMPLATES[0].id;
+    let selectedBgPresetId = BACKGROUND_PRESETS[0].id;
+    let customBgImageDataUrl = "";
+    let schoolLogoDataUrl = "";
+    let schoolLogo2DataUrl = "";
+    let students = structuredClone(SAMPLE_STUDENTS);
+    let activePhotoTargetIndex = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getAllTemplates() {
+      return [...BUILTIN_TEMPLATES, ...customTemplates];
+    }
+
+    function getActiveTemplate() {
+      return getAllTemplates().find((t) => t.id === selectedTemplateId) || BUILTIN_TEMPLATES[0];
+    }
+
+    function getSelectedBgPreset() {
+      return BACKGROUND_PRESETS.find((p) => p.id === selectedBgPresetId) || BACKGROUND_PRESETS[0];
+    }
+
+    function renderBgSvgLayer(presetId, primary, accent, border) {
+      const p = primary || "#7e22ce";
+      const a = accent || "#2563eb";
+      const b = border || "#e9d5ff";
+
+      switch (presetId) {
+        case "kv-violet-ribbon":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="kvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="${p}" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="${a}" stop-opacity="0.10"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,0 L165,0 L95,320 L0,320 Z" fill="url(#kvGrad)"/>
+              <circle cx="595" cy="185" r="142" fill="${a}" fill-opacity="0.22"/>
+              <circle cx="595" cy="185" r="102" fill="${p}" fill-opacity="0.26"/>
+              <path d="M0,276 L195,276 L172,320 L0,320 Z" fill="${p}" fill-opacity="0.20"/>
+            </svg>`;
+        case "kv-watermark-crest":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <circle cx="435" cy="172" r="96" fill="none" stroke="${p}" stroke-opacity="0.14" stroke-width="8"/>
+              <circle cx="435" cy="172" r="70" fill="none" stroke="${a}" stroke-opacity="0.14" stroke-width="3" stroke-dasharray="8 6"/>
+              <text x="435" y="186" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="44" font-weight="700" fill="${p}" fill-opacity="0.13">ID</text>
+              <path d="M520,65 Q610,170 520,295 L600,295 L600,65 Z" fill="${a}" fill-opacity="0.14"/>
+            </svg>`;
+        case "kv-magenta-swoosh":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <path d="M360,320 Q460,115 600,75 L600,320 Z" fill="${p}" fill-opacity="0.22"/>
+              <path d="M430,320 Q515,165 600,145 L600,320 Z" fill="${a}" fill-opacity="0.28"/>
+              <path d="M0,282 L180,282 L156,320 L0,320 Z" fill="${p}" fill-opacity="0.24"/>
+            </svg>`;
+        case "kv-tri-wing":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <polygon points="440,0 600,0 600,320 350,320" fill="${a}" fill-opacity="0.12"/>
+              <polygon points="500,0 600,0 600,320 440,320" fill="${p}" fill-opacity="0.18"/>
+              <line x1="0" y1="278" x2="600" y2="278" stroke="${b}" stroke-width="2"/>
+            </svg>`;
+        case "kv-seal-grid":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="microGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <path d="M 16 0 L 0 0 0 16" fill="none" stroke="${p}" stroke-opacity="0.09" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#microGrid)"/>
+              <circle cx="420" cy="170" r="84" fill="${p}" fill-opacity="0.07" stroke="${a}" stroke-opacity="0.2" stroke-width="2"/>
+            </svg>`;
+        case "kv-navy-gold-arc":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <circle cx="595" cy="165" r="136" fill="${a}" fill-opacity="0.22"/>
+              <circle cx="595" cy="165" r="94" fill="${p}" fill-opacity="0.24"/>
+              <path d="M0,284 L210,284 L190,320 L0,320 Z" fill="${a}" fill-opacity="0.24"/>
+            </svg>`;
+        case "dots-indigo":
+        case "dots-gold":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="dotPat" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <circle cx="4" cy="4" r="2" fill="${p}" fill-opacity="0.22"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#dotPat)"/>
+            </svg>`;
+        case "grid-blueprint":
+        case "neon-grid":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="gridPat" width="22" height="22" patternUnits="userSpaceOnUse">
+                  <path d="M 22 0 L 0 0 0 22" fill="none" stroke="${a}" stroke-opacity="0.24" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#gridPat)"/>
+            </svg>`;
+        case "diag-slate":
+        case "diag-rose":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="diagPat" width="20" height="20" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="20" stroke="${p}" stroke-opacity="0.14" stroke-width="5"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#diagPat)"/>
+            </svg>`;
+        case "chevron-crest":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="chevPat" width="44" height="28" patternUnits="userSpaceOnUse">
+                  <polyline points="0,24 22,4 44,24" fill="none" stroke="${p}" stroke-opacity="0.16" stroke-width="3"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#chevPat)"/>
+            </svg>`;
+        case "rings-royal":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <circle cx="510" cy="110" r="34" fill="none" stroke="${p}" stroke-opacity="0.22" stroke-width="3"/>
+              <circle cx="510" cy="110" r="68" fill="none" stroke="${a}" stroke-opacity="0.20" stroke-width="3"/>
+              <circle cx="510" cy="110" r="104" fill="none" stroke="${p}" stroke-opacity="0.14" stroke-width="2.5"/>
+            </svg>`;
+        case "constellation":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <g fill="${a}" fill-opacity="0.65">
+                <circle cx="430" cy="95" r="2.5"/><circle cx="505" cy="135" r="3"/><circle cx="470" cy="215" r="2"/>
+                <circle cx="555" cy="245" r="2.8"/><circle cx="385" cy="165" r="2"/>
+              </g>
+              <polyline points="385,165 430,95 505,135 470,215 555,245" fill="none" stroke="${a}" stroke-opacity="0.35" stroke-width="1.5"/>
+            </svg>`;
+        case "waves-sky":
+        case "aurora-pastel":
+        case "sunset-bloom":
+        case "meadow-mist":
+        case "royal-velvet":
+        case "deep-ocean":
+        case "neon-emerald":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <path d="M0,210 Q160,150 320,215 T600,190 L600,320 L0,320 Z" fill="${a}" fill-opacity="0.18"/>
+              <path d="M0,250 Q210,195 390,255 T600,235 L600,320 L0,320 Z" fill="${p}" fill-opacity="0.16"/>
+            </svg>`;
+        case "linen-paper":
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <defs>
+                <pattern id="linenPat" width="8" height="8" patternUnits="userSpaceOnUse">
+                  <path d="M0 4 H8 M4 0 V8" stroke="${p}" stroke-opacity="0.07" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#linenPat)"/>
+            </svg>`;
+        default:
+          return `
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none">
+              <circle cx="565" cy="175" r="110" fill="${p}" fill-opacity="0.10"/>
+              <circle cx="585" cy="275" r="85" fill="${a}" fill-opacity="0.12"/>
+            </svg>`;
+      }
+    }
+
+    function renderBgLayerHtml(t) {
+      const presetId = t.bgPresetId || "kv-violet-ribbon";
+      const svgHtml = renderBgSvgLayer(presetId, t.primary, t.accent, t.border);
+      const safeUrl = t.bgImage ? t.bgImage.replace(/'/g, "%27") : "";
+      const imgHtml = safeUrl
+        ? `<div class="idc-bg-image-overlay" style="background-image:url('${safeUrl}');"></div>`
+        : "";
+      return `${svgHtml}${imgHtml}`;
+    }
+
+    function themeStyleVars(t) {
+      const preset = BACKGROUND_PRESETS.find((p) => p.id === t.bgPresetId);
+      const bgImage = t.bgCss || (preset ? preset.css : "none");
+      const bgSize = t.bgSize || (preset ? preset.size : "cover");
+      const bgRepeat = t.bgRepeat || (preset ? preset.repeat : "no-repeat");
+
+      return [
+        `--card-bg:${t.bg}`,
+        `--card-bg-image:${bgImage}`,
+        `--card-bg-size:${bgSize}`,
+        `--card-bg-repeat:${bgRepeat}`,
+        `--card-bg-pos:center`,
+        `--card-ink:${t.ink}`,
+        `--card-muted:${t.muted}`,
+        `--card-primary:${t.primary}`,
+        `--card-accent:${t.accent || t.primary}`,
+        `--card-secondary:${t.secondary}`,
+        `--card-border:${t.border}`,
+        `--card-header-text:${t.headerText || "#ffffff"}`,
+        `--card-sign-bg:${t.signBg || t.primary}`
+      ].join(";");
+    }
+
+    function renderTemplates() {
+      const grid = $("templatesGrid");
+      const all = getAllTemplates();
+
+      $("statTemplateCount").textContent = String(all.length);
+      $("navTemplatePill").textContent = `1. Templates (${all.length})`;
+
+      const createTile = `
+        <div class="tpl-card create-card" id="gridCreateTile" role="button" tabindex="0">
+          <div class="create-plus">+</div>
+          <div style="font-weight:800;font-size:14px;color:#5b21b6;">+ CREATE Template</div>
+          <div style="font-size:11.5px;color:#6d28d9;">Design your own colors &amp; BG</div>
+        </div>
+      `;
+
+      const cardsHtml = all
+        .map((t) => {
+          const active = t.id === selectedTemplateId ? "selected" : "";
+          const bgLower = t.bg.toLowerCase();
+          const isDark = bgLower === "#111827" || bgLower === "#0b1120" || bgLower === "#071b14" || bgLower === "#090d16";
+          const deleteBtn = t.isCustom
+            ? `<button type="button" class="tpl-del-btn" data-del="${t.id}" title="Delete custom template">Delete</button>`
+            : "";
+          return `
+            <div class="tpl-card ${active}" data-tpl="${t.id}" role="button" tabindex="0">
+              <div class="tpl-swatch" style="background:${t.bg};border:1px solid ${t.border};">
+                <div class="idc-bg-layer" aria-hidden="true">${renderBgSvgLayer(t.bgPresetId, t.primary, t.accent, t.border)}</div>
+                <span style="background:${t.primary};color:${t.headerText || "#ffffff"};padding:3px 7px;border-radius:5px;width:fit-content;">
+                  ${t.isCustom ? "CUSTOM" : "SCHOOL HEADER"}
+                </span>
+                <span style="color:${isDark ? "#e5e7eb" : "#334155"};font-size:9px;">
+                  ID • Photo • Name • 9 Fields
+                </span>
+              </div>
+              <div class="tpl-name">
+                <span>${escapeHtml(t.name)}</span>
+                <span class="check-dot">✓</span>
+              </div>
+              <div class="tpl-vibe">
+                <span>${escapeHtml(t.vibe)}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      grid.innerHTML = createTile + cardsHtml;
+
+      $("gridCreateTile").addEventListener("click", openCreateModal);
+      $("gridCreateTile").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCreateModal();
+        }
+      });
+
+      grid.querySelectorAll(".tpl-del-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const delId = btn.dataset.del;
+          customTemplates = customTemplates.filter((t) => t.id !== delId);
+          saveCustomTemplates(customTemplates);
+          if (selectedTemplateId === delId) {
+            selectedTemplateId = BUILTIN_TEMPLATES[0].id;
+          }
+          renderTemplates();
+          renderCards();
+        });
+      });
+
+      grid.querySelectorAll(".tpl-card[data-tpl]").forEach((card) => {
+        const pick = () => {
+          selectedTemplateId = card.dataset.tpl;
+          renderTemplates();
+          renderCards();
+        };
+        card.addEventListener("click", pick);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pick();
+          }
+        });
+      });
+    }
+
+    function getSchoolInfo() {
+      return {
+        name: $("schoolName").value.trim() || "School Name",
+        phone: $("schoolPhone").value.trim() || "",
+        email: $("schoolEmail").value.trim() || "",
+        session: $("academicSession").value.trim() || "2026-2027",
+        principal: $("principalName").value.trim() || "Principal Sign",
+        address: $("schoolAddress").value.trim() || "",
+        tagline: $("schoolTagline").value.trim() || ""
+      };
+    }
+
+    function syncModalSchoolInfo() {
+      const school = getSchoolInfo();
+      const contactLine = [school.phone ? `Tel: ${school.phone}` : "", school.email]
+        .filter(Boolean)
+        .join(" • ");
+      if ($("ctPreviewSchoolName")) $("ctPreviewSchoolName").textContent = school.name;
+      if ($("ctPreviewSchoolMeta")) $("ctPreviewSchoolMeta").textContent = [school.address, contactLine].filter(Boolean).join(" | ");
+      if ($("ctPreviewMotto")) $("ctPreviewMotto").textContent = school.tagline;
+      if ($("ctPreviewSchoolPhone")) $("ctPreviewSchoolPhone").textContent = school.phone;
+      if ($("ctPreviewPrincipal")) $("ctPreviewPrincipal").textContent = school.principal;
+      const previewLogo1 = $("ctPreviewLogo1");
+      if (previewLogo1) {
+        if (schoolLogoDataUrl) {
+          previewLogo1.innerHTML = `<img src="${schoolLogoDataUrl}" alt="School Logo" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
+        } else {
+          previewLogo1.textContent = "SCH";
+        }
+      }
+    }
+
+    function renderCards() {
+      const school = getSchoolInfo();
+      const activeTpl = getActiveTemplate();
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const grid = $("cardsGrid");
+
+      const indexed = students
+        .map((st, idx) => ({ st, idx }))
+        .filter(({ st }) => {
+          if (!q) return true;
+          return [
+            st.studentId,
+            st.studentName,
+            st.fatherName,
+            st.motherName,
+            st.studentClass,
+            st.admissionNo,
+            st.bloodGroup,
+            st.phone,
+            st.address
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        });
+
+      $("statStudentCount").textContent = String(students.length);
+      $("cardCountHeading").textContent = String(indexed.length);
+
+      if (indexed.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--ink-muted);border:1px dashed var(--line);border-radius:14px;">
+            No student ID cards match your filter. Upload an Excel sheet or add a blank card.
+          </div>
+        `;
+        return;
+      }
+
+      const contactLine = [school.phone ? `Tel: ${school.phone}` : "", school.email]
+        .filter(Boolean)
+        .join(" • ");
+
+      grid.innerHTML = indexed
+        .map(({ st, idx }) => {
+          const photoHtml = st.photo
+            ? `<img src="${st.photo}" alt="${escapeHtml(st.studentName)} photo" />`
+            : `<div class="idc-photo-placeholder">Student Photo<br/><span style="font-size:8px;opacity:0.75;">Click to upload</span></div>`;
+
+          const logoHtml = schoolLogoDataUrl
+            ? `<img class="idc-school-logo" src="${schoolLogoDataUrl}" alt="School Logo" />`
+            : `<div class="idc-school-logo" style="display:grid;place-items:center;font-weight:800;font-size:11px;color:#0f172a;">SCH</div>`;
+
+          const logo2Html = schoolLogo2DataUrl
+            ? `<img class="idc-school-logo" src="${schoolLogo2DataUrl}" alt="Second School Logo" />`
+            : "";
+
+          return `
+            <div class="id-card-wrapper">
+              <div class="card-mini-bar">
+                <span>Card #${idx + 1} • <strong id="miniId-${idx}">${escapeHtml(st.studentId || "No ID")}</strong></span>
+                <button type="button" class="link-btn" onclick="removeStudent(${idx})">Remove</button>
+              </div>
+
+              <article class="id-card" style="${themeStyleVars(activeTpl)}">
+                <div class="idc-bg-layer" aria-hidden="true">${renderBgLayerHtml(activeTpl)}</div>
+
+                <header class="idc-header">
+                  <div class="idc-school-left">
+                    ${logoHtml}
+                    <div style="min-width:0;">
+                      <div class="idc-school-name">${escapeHtml(school.name)}</div>
+                      <div class="idc-school-meta">${escapeHtml([school.address, contactLine].filter(Boolean).join(" | "))}</div>
+                    </div>
+                    ${logo2Html}
+                  </div>
+                  <div class="idc-session-tag">${escapeHtml(school.session)}</div>
+                </header>
+
+                <div class="idc-body">
+                  <div class="idc-left-col">
+                    <div class="idc-student-id-slot" onclick="event.stopPropagation()">
+                      <span class="idc-id-label">Student ID</span>
+                      <span
+                        class="idc-id-value"
+                        contenteditable="true"
+                        spellcheck="false"
+                        title="Click to edit Student ID"
+                        oninput="updateField(${idx}, 'studentId', this.innerText)"
+                      >${escapeHtml(st.studentId || "—")}</span>
+                    </div>
+
+                    <div class="idc-photo-frame" title="Click photo to upload" onclick="triggerPhotoUpload(${idx})">
+                      ${photoHtml}
+                    </div>
+                    <div class="idc-photo-hint">Click photo to set</div>
+                  </div>
+
+                  <div class="idc-mid-col">
+                    <div
+                      class="idc-student-name"
+                      contenteditable="true"
+                      spellcheck="false"
+                      title="Click to edit Student Name"
+                      oninput="updateField(${idx}, 'studentName', this.innerText)"
+                    >${escapeHtml(st.studentName || "Student Name")}</div>
+
+                    <div class="idc-fields-list">
+                      <div class="idc-row"><span class="idc-k">Father Name:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'fatherName', this.innerText)">${escapeHtml(st.fatherName || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Mother Name:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'motherName', this.innerText)">${escapeHtml(st.motherName || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Date of Birth:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'dob', this.innerText)">${escapeHtml(st.dob || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Class:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'studentClass', this.innerText)">${escapeHtml(st.studentClass || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Admn No.:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'admissionNo', this.innerText)">${escapeHtml(st.admissionNo || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Blood Group:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'bloodGroup', this.innerText)">${escapeHtml(st.bloodGroup || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Father/Mother Phone:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'phone', this.innerText)">${escapeHtml(st.phone || "—")}</span></div>
+                      <div class="idc-row"><span class="idc-k">Address:</span><span class="idc-v" contenteditable="true" spellcheck="false" oninput="updateField(${idx}, 'address', this.innerText)">${escapeHtml(st.address || "—")}</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <footer class="idc-footer">
+                  <div class="idc-footer-left">
+                    <span class="idc-footer-motto">${escapeHtml(school.tagline)}</span>
+                    <span class="idc-footer-phone">${escapeHtml(school.phone)}</span>
+                  </div>
+                  <div class="idc-sign-box">
+                    <div class="idc-sign-line" aria-hidden="true"></div>
+                    <span class="idc-sig">${escapeHtml(school.principal)}</span>
+                  </div>
+                </footer>
+              </article>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.updateField = function (idx, field, val) {
+      if (!students[idx]) return;
+      const cleaned = String(val ?? "").replace(/\r?\n/g, " ").trim();
+      students[idx][field] = cleaned;
+      if (field === "studentId") {
+        const mini = $(`miniId-${idx}`);
+        if (mini) mini.textContent = cleaned || "No ID";
+      }
+    };
+
+    window.removeStudent = function (idx) {
+      students.splice(idx, 1);
+      renderCards();
+      $("uploadStatusText").textContent = `${students.length} student ID card(s) active.`;
+    };
+
+    window.triggerPhotoUpload = function (idx) {
+      activePhotoTargetIndex = idx;
+      $("singlePhotoPicker").value = "";
+      $("singlePhotoPicker").click();
+    };
+
+    $("singlePhotoPicker").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || activePhotoTargetIndex === null) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        students[activePhotoTargetIndex].photo = String(reader.result);
+        renderCards();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* Live School Detail & Search Listeners */
+    [
+      "schoolName",
+      "schoolPhone",
+      "schoolEmail",
+      "academicSession",
+      "principalName",
+      "schoolAddress",
+      "schoolTagline"
+    ].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener("input", () => {
+          renderCards();
+          syncModalSchoolInfo();
+        });
+      }
+    });
+
+    $("searchInput").addEventListener("input", renderCards);
+
+    /* CREATE Custom Template Modal Logic */
+    function renderBgPresets() {
+      const grid = $("bgPresetsGrid");
+      if (!grid) return;
+      const primary = $("ctPrimary").value;
+      const accent = $("ctAccent").value;
+      const border = $("ctBorder").value;
+
+      grid.innerHTML = BACKGROUND_PRESETS.map((p) => {
+        const active = p.id === selectedBgPresetId ? "active" : "";
+        return `
+          <button type="button" class="bg-preset-btn ${active}" data-bg-id="${p.id}" style="background:${p.bg};">
+            <div class="idc-bg-layer" aria-hidden="true">${renderBgSvgLayer(p.id, primary, accent, border)}</div>
+            <div class="bg-preset-mini-hdr" style="background:linear-gradient(90deg,${primary},${accent});"></div>
+            <span class="bg-preset-label">
+              ${escapeHtml(p.name)}
+              <span class="bg-preset-sub">${escapeHtml(p.tag)}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".bg-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedBgPresetId = btn.dataset.bgId;
+          renderBgPresets();
+          updateModalPreview();
+        });
+      });
+    }
+
+    function renderColorPalettes() {
+      const grid = $("colorPalettesGrid");
+      if (!grid) return;
+      grid.innerHTML = COLOR_PALETTES.map(
+        (pal, idx) => `
+          <button type="button" class="palette-chip" data-pal-idx="${idx}" title="Apply ${escapeHtml(pal.name)} palette">
+            <span class="palette-dots">
+              <i style="background:${pal.primary};"></i>
+              <i style="background:${pal.accent};"></i>
+              <i style="background:${pal.bg};"></i>
+            </span>
+            <span>${escapeHtml(pal.name)}</span>
+          </button>
+        `
+      ).join("");
+
+      grid.querySelectorAll(".palette-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const pal = COLOR_PALETTES[Number(chip.dataset.palIdx)];
+          if (!pal) return;
+          $("ctPrimary").value = pal.primary;
+          $("ctAccent").value = pal.accent;
+          $("ctBg").value = pal.bg;
+          $("ctSecondary").value = pal.secondary;
+          $("ctBorder").value = pal.border;
+          $("ctInk").value = pal.ink;
+          $("ctMuted").value = pal.muted;
+          $("ctHeaderText").value = pal.headerText || "#ffffff";
+          renderBgPresets();
+          updateModalPreview();
+        });
+      });
+    }
+
+    function readModalTheme() {
+      const preset = getSelectedBgPreset();
+      const primary = $("ctPrimary").value;
+      return {
+        name: $("ctName").value.trim() || "Custom Template",
+        vibe: $("ctVibe").value.trim() || (customBgImageDataUrl ? "Custom • Image BG" : `Custom • ${preset.name}`),
+        primary,
+        accent: $("ctAccent").value,
+        bg: $("ctBg").value,
+        bgPresetId: preset.id,
+        bgCss: preset.css,
+        bgSize: preset.size,
+        bgRepeat: preset.repeat,
+        bgImage: customBgImageDataUrl || "",
+        secondary: $("ctSecondary").value,
+        border: $("ctBorder").value,
+        ink: $("ctInk").value,
+        muted: $("ctMuted").value,
+        signBg: primary,
+        headerText: $("ctHeaderText").value || "#ffffff"
+      };
+    }
+
+    function updateModalPreview() {
+      const t = readModalTheme();
+      const card = $("ctPreviewCard");
+      const layer = $("ctPreviewBgLayer");
+      const nameEl = $("ctPreviewStudentName");
+      const inputEl = $("ctStudentName");
+      if (!card) return;
+      card.style.cssText = `min-height:286px;${themeStyleVars(t)}`;
+      if (layer) layer.innerHTML = renderBgLayerHtml(t);
+      syncModalSchoolInfo();
+
+      const previewName = (inputEl?.value ?? "Aarav Sharma").trim() || "Student Name";
+      if (nameEl && nameEl.innerText !== previewName) {
+        nameEl.innerText = previewName;
+      }
+
+      const sessionEl = card.querySelector(".idc-session-tag");
+      const sessionVal = ($("ctPreviewSession")?.value ?? "2026-2027").trim() || "2026-2027";
+      if (sessionEl && sessionEl.textContent !== sessionVal) {
+        sessionEl.textContent = sessionVal;
+      }
+
+      const idEl = $("ctPreviewStudentId");
+      const idVal = ($("ctPreviewId")?.value ?? "SID-001").trim() || "SID-001";
+      if (idEl && idEl.innerText !== idVal) {
+        idEl.innerText = idVal;
+      }
+
+      const fieldMap = [
+        ["ctPreviewFatherVal", "ctPreviewFather", "Rajesh Sharma"],
+        ["ctPreviewMotherVal", "ctPreviewMother", "Sunita Sharma"],
+        ["ctPreviewDobVal", "ctPreviewDob", "14/05/2014"],
+        ["ctPreviewClassVal", "ctPreviewClass", "VI - A"],
+        ["ctPreviewAdmnVal", "ctPreviewAdmn", "ADM-1042"],
+        ["ctPreviewBloodVal", "ctPreviewBlood", "B+"],
+        ["ctPreviewPhoneVal", "ctPreviewPhone", "+91 98201 55101"],
+        ["ctPreviewAddressVal", "ctPreviewAddress", "42 Lotus Residency, Pune"]
+      ];
+      fieldMap.forEach(([valId, inpId, fallback]) => {
+        const valEl = $(valId);
+        const inpEl = $(inpId);
+        const desired = (inpEl?.value ?? fallback).trim() || "—";
+        if (valEl && valEl.innerText !== desired) {
+          valEl.innerText = desired;
+        }
+      });
+    }
+
+    function openCreateModal() {
+      renderBgPresets();
+      renderColorPalettes();
+      updateModalPreview();
+      $("createModal").classList.add("open");
+    }
+
+    function closeCreateModal() {
+      $("createModal").classList.remove("open");
+    }
+
+    $("btnOpenCreateModal").addEventListener("click", openCreateModal);
+    $("btnCloseCreateModal").addEventListener("click", closeCreateModal);
+    $("btnCancelCreate").addEventListener("click", closeCreateModal);
+    $("createModal").addEventListener("click", (e) => {
+      if (e.target === $("createModal")) closeCreateModal();
+    });
+
+    $("ctBgImageInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customBgImageDataUrl = String(reader.result);
+        $("btnClearBgImage").style.display = "inline-flex";
+        updateModalPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btnClearBgImage").addEventListener("click", () => {
+      customBgImageDataUrl = "";
+      $("ctBgImageInput").value = "";
+      $("btnClearBgImage").style.display = "none";
+      updateModalPreview();
+    });
+
+    [
+      "ctName", "ctVibe", "ctStudentName",
+      "ctPreviewId", "ctPreviewSession", "ctPreviewFather", "ctPreviewMother",
+      "ctPreviewDob", "ctPreviewClass", "ctPreviewAdmn", "ctPreviewBlood",
+      "ctPreviewPhone", "ctPreviewAddress",
+      "ctPrimary", "ctAccent", "ctBg", "ctSecondary", "ctBorder", "ctInk", "ctMuted", "ctHeaderText"
+    ].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener("input", () => {
+          if (id === "ctPrimary" || id === "ctAccent" || id === "ctBorder") {
+            renderBgPresets();
+          }
+          updateModalPreview();
+        });
+      }
+    });
+
+    $("ctPreviewStudentName").addEventListener("input", (e) => {
+      const text = e.currentTarget.innerText.replace(/\r?\n/g, " ");
+      const inputEl = $("ctStudentName");
+      if (inputEl && inputEl.value !== text) {
+        inputEl.value = text;
+      }
+    });
+
+    $("ctPreviewStudentId").addEventListener("input", (e) => {
+      const text = e.currentTarget.innerText.replace(/\r?\n/g, " ");
+      const inputEl = $("ctPreviewId");
+      if (inputEl && inputEl.value !== text) {
+        inputEl.value = text;
+      }
+    });
+
+    document.querySelectorAll("#ctPreviewCard .idc-v[data-sync-input]").forEach((el) => {
+      el.addEventListener("input", (e) => {
+        const inputId = e.currentTarget.getAttribute("data-sync-input");
+        const inputEl = inputId ? $(inputId) : null;
+        const text = e.currentTarget.innerText.replace(/\r?\n/g, " ");
+        if (inputEl && inputEl.value !== text) {
+          inputEl.value = text;
+        }
+      });
+    });
+
+    $("btnSaveCustomTemplate").addEventListener("click", () => {
+      const t = readModalTheme();
+      const newTpl = {
+        id: `custom-${Date.now()}`,
+        isCustom: true,
+        ...t
+      };
+      customTemplates.unshift(newTpl);
+      saveCustomTemplates(customTemplates);
+      selectedTemplateId = newTpl.id;
+      closeCreateModal();
+      renderTemplates();
+      renderCards();
+    });
+
+    // School logo uploads
+    $("schoolLogoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        schoolLogoDataUrl = String(reader.result);
+        $("schoolLogoPreview").src = schoolLogoDataUrl;
+        $("schoolLogoPreview").style.display = "block";
+        $("schoolLogoPlaceholder").style.display = "none";
+        syncModalSchoolInfo();
+        renderCards();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("schoolLogo2Input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        schoolLogo2DataUrl = String(reader.result);
+        $("schoolLogo2Preview").src = schoolLogo2DataUrl;
+        $("schoolLogo2Preview").style.display = "block";
+        $("schoolLogo2Placeholder").style.display = "none";
+        const previewLogo2 = $("ctPreviewLogo2");
+        if (previewLogo2) {
+          previewLogo2.innerHTML = `<img src="${schoolLogo2DataUrl}" alt="Logo 2" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
+          previewLogo2.style.display = "grid";
+        }
+        renderCards();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Excel / CSV parsing
+    function normalizeKey(k) {
+      return String(k || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function pickField(rowMap, keys) {
+      for (const k of keys) {
+        const nk = normalizeKey(k);
+        if (rowMap[nk] !== undefined && rowMap[nk] !== null && String(rowMap[nk]).trim() !== "") {
+          return String(rowMap[nk]).trim();
+        }
+      }
+      return "";
+    }
+
+    function handleExcelFile(file) {
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        $("uploadStatusText").textContent = "Excel library is still loading. Please try again in a moment.";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          if (!rows.length) {
+            $("uploadStatusText").textContent = "No student rows found in the uploaded file.";
+            return;
+          }
+
+          const mapped = rows.map((row, idx) => {
+            const rowMap = {};
+            Object.keys(row).forEach((k) => {
+              rowMap[normalizeKey(k)] = row[k];
+            });
+            return {
+              studentId: pickField(rowMap, ["studentid", "id", "sid"]) || `SID-${String(idx + 1).padStart(3, "0")}`,
+              studentName: pickField(rowMap, ["studentname", "name", "fullname"]) || `Student ${idx + 1}`,
+              fatherName: pickField(rowMap, ["fathername", "father"]),
+              motherName: pickField(rowMap, ["mothername", "mother"]),
+              dob: pickField(rowMap, ["dateofbirth", "dob", "birthdate"]),
+              studentClass: pickField(rowMap, ["class", "studentclass", "grade"]),
+              admissionNo: pickField(rowMap, ["admissionno", "admnno", "admno", "admission"]),
+              penNo: "",
+              bloodGroup: pickField(rowMap, ["bloodgroup", "blood"]),
+              phone: pickField(rowMap, ["fathermotherphoneno", "fathermotherphone", "phone", "mobile", "contact"]),
+              address: pickField(rowMap, ["address", "addr"]),
+              photo: ""
+            };
+          });
+
+          students = mapped;
+          renderCards();
+          $("uploadStatusText").textContent = `Imported ${students.length} student ID card(s) from ${file.name}.`;
+        } catch {
+          $("uploadStatusText").textContent = "Could not read that spreadsheet. Please check the file format.";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    $("excelFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleExcelFile(file);
+    });
+
+    const excelZone = $("excelDropZone");
+    ["dragenter", "dragover"].forEach((ev) => {
+      excelZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        excelZone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      excelZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        excelZone.classList.remove("dragover");
+      });
+    });
+    excelZone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleExcelFile(file);
+    });
+
+    $("bulkPhotosInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let matchedCount = 0;
+      files.forEach((file) => {
+        const baseName = file.name.replace(/\.[^/.]+$/, "").toLowerCase().trim();
+        const targetIdx = students.findIndex((s) => {
+          const sid = (s.studentId || "").toLowerCase().trim();
+          const adm = (s.admissionNo || "").toLowerCase().trim();
+          return (sid && sid === baseName) || (adm && adm === baseName);
+        });
+
+        if (targetIdx !== -1) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            students[targetIdx].photo = String(reader.result);
+            renderCards();
+          };
+          reader.readAsDataURL(file);
+          matchedCount++;
+        }
+      });
+
+      $("uploadStatusText").textContent = `Matched ${matchedCount} of ${files.length} photo(s) by Student ID / Admission No. (${students.length} cards total).`;
+    });
+
+    $("btnDownloadSample").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") {
+        $("uploadStatusText").textContent = "Excel library is still loading. Please try again in a moment.";
+        return;
+      }
+      const sampleRows = SAMPLE_STUDENTS.map((s) => ({
+        "Student ID": s.studentId,
+        "Student Name": s.studentName,
+        "Father Name": s.fatherName,
+        "Mother Name": s.motherName,
+        "Date of Birth": s.dob,
+        "Class": s.studentClass,
+        "Admission No.": s.admissionNo,
+        "Blood Group": s.bloodGroup,
+        "Father/Mother Phone No.": s.phone,
+        "Address": s.address
+      }));
+      const ws = XLSX.utils.json_to_sheet(sampleRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Students");
+      XLSX.writeFile(wb, "school_students_sample.xlsx");
+    });
+
+    $("btnLoadDemo").addEventListener("click", () => {
+      students = structuredClone(SAMPLE_STUDENTS);
+      renderCards();
+      $("uploadStatusText").textContent = `Loaded ${students.length} sample student ID cards.`;
+    });
+
+    $("btnClearStudents").addEventListener("click", () => {
+      students = [];
+      renderCards();
+      $("uploadStatusText").textContent = "Cleared all student cards. Upload an Excel file or add a blank card.";
+    });
+
+    $("btnAddBlankCard").addEventListener("click", () => {
+      students.push({
+        studentId: `SID-${String(students.length + 1).padStart(3, "0")}`,
+        studentName: "New Student",
+        fatherName: "",
+        motherName: "",
+        dob: "",
+        studentClass: "",
+        admissionNo: "",
+        penNo: "",
+        bloodGroup: "",
+        phone: "",
+        address: "",
+        photo: ""
+      });
+      renderCards();
+    });
+
+    $("btnPrintAll").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Initialize UI
+    renderTemplates();
+    renderCards();
+  </script>
+</body>
+</html>
